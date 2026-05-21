@@ -1,0 +1,6 @@
+Django
+djangorestframework
+python-binance
+python-dotenv
+requests
+rich

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Trading Bot Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+
+        body {
+            background: #0f172a;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar {
+            background: #111827;
+            padding: 15px;
+        }
+
+        .navbar-brand {
+            color: #22c55e !important;
+            font-weight: bold;
+            font-size: 24px;
+        }
+
+        .logs-btn {
+            background: #22c55e;
+            border: none;
+            color: black;
+            padding: 10px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .dashboard-card {
+            background: #1e293b;
+            border-radius: 18px;
+            padding: 35px;
+            margin-top: 40px;
+            box-shadow: 0px 0px 25px rgba(0,0,0,0.4);
+        }
+
+        .title {
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: bold;
+            color: #22c55e;
+        }
+
+        .form-control,
+        .form-select {
+
+            background: #0f172a;
+            border: 1px solid #334155;
+            color: white;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+
+            background: #0f172a;
+            color: white;
+            border-color: #22c55e;
+            box-shadow: none;
+        }
+
+        .trade-btn {
+
+            background: #22c55e;
+            border: none;
+            color: black;
+            font-weight: bold;
+            padding: 12px;
+            border-radius: 10px;
+            transition: 0.3s;
+        }
+
+        .trade-btn:hover {
+
+            background: #16a34a;
+        }
+
+        .success-box {
+
+            background: #14532d;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        .error-box {
+
+            background: #7f1d1d;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        .market-banner {
+
+            background: linear-gradient(90deg, #22c55e, #15803d);
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            color: black;
+            font-weight: bold;
+            text-align: center;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <div class="container-fluid">
+
+            <span class="navbar-brand">
+
+                <i class="fa-solid fa-chart-line"></i>
+
+                Binance Trading Bot
+
+            </span>
+
+            <a href="/logs/" class="logs-btn">
+
+                <i class="fa-solid fa-file-lines"></i>
+
+                View Logs
+
+            </a>
+
+        </div>
+
+    </nav>
+
+    <div class="container">
+
+        <div class="row justify-content-center">
+
+            <div class="col-md-7">
+
+                <div class="dashboard-card">
+
+                    <div class="market-banner">
+
+                        Futures Testnet Trading Dashboard
+
+                    </div>
+
+                    <h2 class="title">
+
+                        Place Your Trade
+
+                    </h2>
+
+                    <form method="POST">
+
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+
+                            <label>Trading Symbol</label>
+
+                            <input type="text"
+                                name="symbol"
+                                class="form-control"
+                                placeholder="BTCUSDT"
+                                required>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label>Order Side</label>
+
+                            <select name="side" class="form-select">
+
+                                <option value="BUY">BUY</option>
+
+                                <option value="SELL">SELL</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label>Order Type</label>
+
+                            <select name="type"
+                                class="form-select"
+                                id="orderType">
+
+                                <option value="MARKET">MARKET</option>
+
+                                <option value="LIMIT">LIMIT</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label>Quantity</label>
+
+                            <input type="number"
+                                step="0.001"
+                                name="quantity"
+                                class="form-control"
+                                required>
+
+                        </div>
+
+                        <div class="mb-3"
+                            id="priceField">
+
+                            <label>Price</label>
+
+                            <input type="number"
+                                step="0.01"
+                                name="price"
+                                class="form-control">
+
+                        </div>
+
+                        <div class="d-grid">
+
+                            <button type="submit"
+                                class="trade-btn">
+
+                                <i class="fa-solid fa-money-bill-trend-up"></i>
+
+                                Execute Trade
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                    {% if success %}
+
+                    <div class="success-box">
+
+                        <h4>
+
+                            Trade Executed Successfully
+
+                        </h4>
+
+                        <hr>
+
+                        <p><strong>Order ID:</strong> {{ response.orderId }}</p>
+
+                        <p><strong>Status:</strong> {{ response.status }}</p>
+
+                        <p><strong>Executed Qty:</strong> {{ response.executedQty }}</p>
+
+                        <p><strong>Average Price:</strong> {{ response.avgPrice }}</p>
+
+                    </div>
+
+                    {% endif %}
+
+                    {% if error %}
+
+                    <div class="error-box">
+
+                        <strong>Error:</strong>
+
+                        {{ error }}
+
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        const orderType = document.getElementById("orderType");
+
+        const priceField = document.getElementById("priceField");
+
+        function togglePriceField() {
+
+            if (orderType.value === "MARKET") {
+
+                priceField.style.display = "none";
+
+            } else {
+
+                priceField.style.display = "block";
+
+            }
+        }
+
+        togglePriceField();
+
+        orderType.addEventListener("change", togglePriceField);
+
+    </script>
+
+</body>
+
+</html>
